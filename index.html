@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>بجنيه | كل حاجة بجنيه</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1020;--card:#181b33;--c2:#242850;--tx:#f3f4ff;--mu:#9aa0c8;--ac:#ffb824;--ok:#2ecc8f;--er:#ff5d6c}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{font-family:Cairo,sans-serif;background:radial-gradient(circle at 85% -10%,#34227a,transparent 45%),var(--bg);color:var(--tx);min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;position:sticky;top:0;background:#0e1020ee;backdrop-filter:blur(10px);z-index:5}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:24px;color:var(--ac);text-decoration:none}
+nav{display:flex;gap:6px;overflow-x:auto;padding:6px 16px;scrollbar-width:none}
+nav a{white-space:nowrap;color:var(--mu);text-decoration:none;padding:8px 14px;border-radius:99px;font-size:14px;transition:.2s}
+nav a.on,nav a:hover{background:var(--c2);color:var(--tx)}
+main{max-width:980px;margin:auto;padding:16px;animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{background:var(--card);border:1px solid #ffffff12;border-radius:18px;padding:16px;margin-bottom:10px;transition:.2s}
+.g .c:hover{transform:translateY(-3px);border-color:#7c5cff}
+h1,h2,h3{margin:10px 0}
+.b{background:linear-gradient(135deg,var(--ac),#ff8a3d);color:#1a1200;border:0;border-radius:12px;padding:10px 18px;font:700 15px Cairo;cursor:pointer;text-decoration:none;display:inline-block}
+.b:disabled{opacity:.5}.b.s{background:var(--c2);color:var(--tx)}
+.chip{background:var(--c2);padding:6px 12px;border-radius:99px;font-weight:700;color:var(--ac);display:inline-block;font-size:13px}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #ffffff22;background:var(--c2);color:var(--tx);font:15px Cairo;margin:6px 0}
+.mu{color:var(--mu);font-size:14px}.hero{text-align:center;padding:30px 10px}.hero p{margin:10px 0 18px}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #ffffff12;text-align:right;font-size:14px}
+.p{color:var(--ac)}.ok{color:var(--ok)}.er{color:var(--er)}
+#t{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--c2);padding:12px 20px;border-radius:12px;display:none;z-index:99}
+dialog{background:var(--card);color:var(--tx);border:1px solid #ffffff22;border-radius:18px;padding:20px;width:min(92vw,440px);margin:auto;max-height:90vh;overflow:auto}
+dialog::backdrop{background:#000a}img.av{width:36px;height:36px;border-radius:50%;display:block}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;direction:ltr;text-align:left;background:var(--c2);padding:10px;border-radius:10px;margin:8px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><header><a class="logo" href="#home" id="lg"></a><span style="flex:1"></span><span class="chip" id="bal" hidden></span><span id="au"></span></header>
+<nav id="nv"></nav><main id="m"></main><div id="t"></div><dialog id="dl"></dialog>
+<script type="module">
+const V="https://www.gstatic.com/firebasejs/10.12.2/firebase-",F=n=>import(V+n+".js");
+const[{initializeApp},{getAnalytics,isSupported},AU,RT,FN]=await Promise.all([F("app"),F("analytics"),F("auth"),F("database"),F("functions")]);
+const{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}=AU;
+const{getDatabase,ref,onValue,get,set,update,serverTimestamp}=RT;const{getFunctions,httpsCallable}=FN;
+const app=initializeApp({apiKey:"AIzaSyA8dQ-TjPAtyp1B7BXGSK2Fjy3jf47grYE",authDomain:"bagnaeh-47972.firebaseapp.com",databaseURL:"https://bagnaeh-47972-default-rtdb.firebaseio.com",projectId:"bagnaeh-47972",storageBucket:"bagnaeh-47972.firebasestorage.app",messagingSenderId:"862660596229",appId:"1:862660596229:web:63e40a76182467834e826c",measurementId:"G-FKFSX8F1HW"});
+if(window.BAGNAEH_APP_CHECK_KEY){F("app-check").then(({initializeAppCheck,ReCaptchaEnterpriseProvider})=>initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(window.BAGNAEH_APP_CHECK_KEY),isTokenAutoRefreshEnabled:true})).catch(()=>{})}
+isSupported().then(s=>s&&getAnalytics(app)).catch(()=>{});
+const au=getAuth(app),db=getDatabase(app),$=s=>document.querySelector(s);
+setPersistence(au,browserLocalPersistence);
+let U=null,D={},cur=location.hash.slice(1)||"home",UN=[],RQ={};const S={},A={},I={},P={},ER={},BUSY=new Set();
+const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L=o=>Object.entries(o||{}).map(([id,v])=>({id,...v}));
+const toast=m=>{const t=$("#t");t.textContent=m;t.style.display="block";clearTimeout(t.h);t.h=setTimeout(()=>t.style.display="none",3500)};
+const fd=t=>t?new Date(t).toLocaleString("ar-EG"):"—";
+const lg=s=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40"><defs><linearGradient id="g${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd35c"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><circle cx="20" cy="20" r="18" fill="url(#g${s})"/><circle cx="20" cy="20" r="13" fill="none" stroke="#1a1200" stroke-width="2" opacity=".45"/><text x="20" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="#1a1200" font-family="Cairo">١ج</text></svg>`;
+const PG={home:"الرئيسية",contests:"المسابقات",buy:"شراء عملات",redeem:"استبدال",wallet:"المحفظة",tx:"المعاملات",notes:"الإشعارات",profile:"حسابي",refs:"الإحالات",about:"من نحن",terms:"الشروط والأحكام",privacy:"الخصوصية",contact:"تواصل معنا"};
+const PRIV=["buy","redeem","wallet","tx","notes","profile","refs"];
+const ST={pending:"قيد المراجعة",approved:"معتمد",accepted:"مقبول",paid:"تم التحويل",rejected:"مرفوض"};
+const q=new URLSearchParams(location.search).get("ref");if(q)localStorage.setItem("rf",q);
+const dlg=h=>{$("#dl").innerHTML=h+'<p style="margin-top:10px"><button class="b s" data-a="x">إغلاق</button></p>';$("#dl").showModal()};
+const ok=()=>{if(!U){toast("سجّل الدخول أولًا");return false}if(["banned","suspended"].includes(D.st)){toast("حسابك موقوف");return false}return true};
+const FX=getFunctions(app,"us-central1");
+const ERR={unauthenticated:"سجّل الدخول أولًا","not-found":"خدمة الطلبات غير مُفعّلة بعد على الخادم",unavailable:"تعذّر الاتصال بالخادم، حاول مرة أخرى","deadline-exceeded":"تأخر الرد، راجع طلباتك قبل إعادة المحاولة","permission-denied":"غير مسموح لك بهذه العملية","invalid-argument":"بيانات غير صحيحة","resource-exhausted":"محاولات كثيرة، انتظر قليلًا",insufficient_funds:"رصيدك غير كافٍ",below_min:"الحد الأدنى للاستبدال 500 عملة",bad_wallet:"رقم المحفظة غير صحيح",pending_withdrawal:"لديك طلب استبدال قيد المعالجة",contest_unavailable:"المسابقة غير متاحة الآن",contest_full:"اكتمل الحد الأقصى للمشاركات في المسابقة",max_chances:"تجاوزت الحد الأقصى لفرصك في هذه المسابقة",bad_package:"الباقة غير متاحة",account_blocked:"حسابك موقوف",offer_already_claimed:"تم استلام هذا العرض مسبقًا",offer_condition_not_met:"لم تستوفِ شروط العرض بعد",offer_unavailable:"العرض غير متاح حاليًا",offer_auto_only:"هذا العرض يُصرف تلقائيًا عند استيفاء الشرط",self_referral:"لا يمكنك إحالة نفسك",invalid_referrer:"رابط الإحالة غير صالح",no_entries:"لا توجد مشاركات لك في هذه المسابقة"};
+async function api(name,data,btn){
+ if(!ok())return null;
+ if(!navigator.onLine){toast("لا يوجد اتصال بالإنترنت");return null}
+ const k=name+JSON.stringify(data);if(BUSY.has(k))return null;BUSY.add(k);
+ const t=btn?.textContent;if(btn){btn.disabled=true;btn.textContent="جارٍ التنفيذ…"}
+ try{RQ[k]??=crypto.randomUUID();
+  const r=await httpsCallable(FX,name,{timeout:2e4})({...data,reqId:RQ[k]});
+  if(!r.data||r.data.ok!==true)throw{code:"bad-response"};
+  delete RQ[k];return r.data}
+ catch(e){const c=e.details?.reason||String(e.code||"").replace("functions/","");
+  if(!["unavailable","deadline-exceeded","internal","unknown"].includes(c))delete RQ[k];
+  toast(ERR[c]||"تعذّر تنفيذ العملية، ولم يُؤكَّد إنشاء أي طلب");return null}
+ finally{BUSY.delete(k);if(btn){btn.disabled=false;btn.textContent=t}}}
+const gate=()=>`<div class="hero"><h2>سجّل دخولك أولًا</h2><p class="mu">هذه الصفحة لأصحاب الحسابات فقط.</p><button class="b" data-a="li">الدخول بجوجل</button></div>`;
+const tb=(o,cols)=>{if(o===undefined)return'<p class="mu">جارٍ التحميل…</p>';const r=L(o).sort((a,b)=>(b.ts||0)-(a.ts||0));return r.length?`<div style="overflow-x:auto"><table><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr>${r.map(x=>`<tr>${cols.map(c=>`<td>${c[1](x)}</td>`).join("")}</tr>`).join("")}</table></div>`:`<p class="mu">لا توجد بيانات بعد.</p>`};
+const cs=c=>{const n=Date.now();if(c.status==="closed")return"مغلقة";if(c.status==="paused")return"متوقفة";if(c.status==="draft")return"غير منشورة";if(!c.start||!c.end)return"غير مكتملة";if(c.start>n)return"قريبًا";if(c.end<n)return"منتهية";return"جارية"};
+const act=o=>{const n=Date.now();return L(o).filter(x=>x.active!==false&&(!x.start||x.start<=n)&&(!x.end||x.end>=n))};
+const sub=(k,p,pub)=>{const f=onValue(ref(db,p),s=>{delete ER[k];D[k]=s.val();draw()},()=>{ER[k]=1;draw()});if(!pub)UN.push(()=>{f();delete D[k];delete ER[k]})};
+[["contests","contests"],["offers","offers"],["draws","draws"],["config","config"]].forEach(([k,p])=>sub(k,p,1));
+
+async function sha256Hex(str){
+ const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));
+ return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+const renderOffer=o=>{
+ const bTxt=o.bonus?(o.bonusType==="percent"?`+${E(o.bonus)}% بونص`:`+${E(o.bonus)} عملة ترويجية`):"";
+ const trig=o.triggerType==="topup"?"يُصرف تلقائيًا عند الشحن":o.triggerType==="contest"?"يُصرف تلقائيًا عند المشاركة":"صرف يدوي";
+ const clm=U&&D.oc?.[o.id]?.[U.uid];
+ return`<div class="c"><b>${E(o.title)}</b><p class="mu">${E(o.desc)}</p>${bTxt?`<p class="p">${bTxt}</p>`:""}${o.cond?`<p class="mu">الشرط: ${E(o.cond)}</p>`:""}${o.minAmount?`<p class="mu">الحد الأدنى: ${E(o.minAmount)}</p>`:""}<p class="mu">${trig} — ينتهي ${fd(o.end)}</p>${U?(clm?`<p class="ok">✓ تم الاستلام</p>`:o.triggerType==="manual_claim"||!o.triggerType?`<button class="b s" data-a="co" data-id="${E(o.id)}">استلام البونص</button>`:""):""}</div>`;
+};
+
+P.home=()=>`<div class="hero">${lg(90)}<h1>كل حاجة بجنيه</h1><p class="mu">اشحن عملاتك، شارك في المسابقات، واستبدل رصيدك بجنيهات.<br>كل 100 عملة = 1 جنيه.</p><a class="b" href="#contests">شوف المسابقات</a></div>
+<h2>العروض الحالية</h2><div class="g">${act(D.offers).map(renderOffer).join("")||`<p class="mu">لا توجد عروض حاليًا.</p>`}</div>
+<h2>آخر الفائزين</h2>${win()}`;
+
+const win=()=>{const r=L(D.draws).sort((a,b)=>b.ts-a.ts).slice(0,10);return r.length?`<div class="g">${r.map(d=>`<div class="c"><b>${E(d.title)}</b><p class="ok">🏆 ${E(d.winnerName)}</p><p class="mu">${E(d.prize)} — ${fd(d.ts)}</p>${d.proof?`<button class="b s" data-a="vf" data-id="${E(d.id)}">دليل التحقق</button>`:""}</div>`).join("")}</div>`:`<p class="mu">لم يُسحب أي فائز بعد.</p>`};
+
+A.vf=async({id})=>{
+ const d=D.draws?.[id];if(!d||!d.proof)return toast("لا يوجد دليل تحقق");
+ const p=d.proof;
+ const c1=(await sha256Hex(p.seed||""))===p.seedCommit;
+ const c2=(await sha256Hex(`${p.seed}:${p.ticketsHash}:${p.contestId}`))===p.finalSeed;
+ const c3=(BigInt("0x"+p.finalSeed)%BigInt(p.totalWeight)).toString()===String(p.randomIndex);
+ const okAll=c1&&c2&&c3;
+ dlg(`<h3>دليل التحقق العادل</h3><p class="${okAll?"ok":"er"}"><b>${okAll?"✓ تم التحقق التشفيري بنجاح داخل متصفحك":"⚠ تعذر مطابقة البصمة"}</b></p><p class="mu">الجولة: ${E(p.roundId||"—")} — التذاكر: ${E(p.ticketCount)} — الفائز: ${E(d.winnerName)} (${E(d.winnerMask||"")})</p><pre>${E(JSON.stringify(p,null,2))}</pre>`);
+};
+
+A.co=async({id},b)=>{const r=await api("claimOffer",{offerId:id},b);if(r){toast(`تمت إضافة ${r.coins} عملة ترويجية`);draw()}};
+
+P.contests=()=>`<h2>المسابقات</h2><div class="g">${L(D.contests).filter(c=>c.status!=="draft").sort((a,b)=>b.start-a.start).map(c=>{const s=cs(c),m=D.my?.[c.id]||0;return`<div class="c"><b>${E(c.title)}</b> <span class="chip">${s}</span><p class="mu">${E(c.desc)}</p><p>🏆 ${E(c.prize)}</p><p>المشاركة: <b class="p">${c.cost??"—"}</b> عملة للفرصة</p><p class="mu">المشاركات: ${c.entriesCount||0}${c.maxTotalEntries?` / ${c.maxTotalEntries}`:""}${m?` — فرصك: <b class="ok">${m}</b>`:""}</p>${c.attendanceRequired?`<p class="mu">📌 الحضور مطلوب وقت السحب</p>`:""}<p class="mu">من ${fd(c.start)}<br>إلى ${fd(c.end)}</p>${s=="جارية"?`<button class="b" data-a="join" data-id="${c.id}">شارك الآن</button>`:""}${c.attendanceRequired&&m>0&&!D.draws?.[c.id]?` <button class="b s" data-a="att" data-id="${c.id}">تأكيد الحضور</button>`:""}${D.draws?.[c.id]?`<p class="ok">الفائز: ${E(D.draws[c.id].winnerName)}</p>`:""}</div>`}).join("")||(D.contests===undefined?`<p class="mu">جارٍ التحميل…</p>`:`<p class="mu">لا توجد مسابقات الآن.</p>`)}</div><h2>نتائج سابقة</h2>${win()}`;
+A.att=async({id},b)=>{const r=await api("markAttendance",{contestId:id},b);if(r)toast("تم تسجيل حضورك للمسابقة بنجاح")};
+A.join=({id})=>{if(!ok())return;const c=D.contests?.[id];if(!c||!(c.cost>0))return toast("بيانات المسابقة غير مكتملة");dlg(`<h3>${E(c.title)}</h3><p class="mu">سعر الفرصة ${c.cost} عملة — الحد الأقصى للمستخدم ${c.maxPerUser||100} فرصة</p><input id="ch" type="number" min="1" max="${c.maxPerUser||100}" value="1" data-i="chc" data-c="${c.cost}"><p id="ct" class="p">الإجمالي التقديري: ${c.cost} عملة</p><button class="b" data-a="jc" data-id="${id}">تأكيد المشاركة</button>`)};
+I.chc=e=>$("#ct").textContent="الإجمالي التقديري: "+(+e.value*e.dataset.c||0)+" عملة";
+A.jc=async({id},b)=>{const n=+$("#ch").value;if(!(Number.isInteger(n)&&n>=1&&n<=100))return toast("عدد الفرص غير صحيح");const r=await api("joinContest",{contestId:id,chances:n},b);if(r){$("#dl").close();toast("تم تسجيل "+(r.chances??n)+" فرصة")}};
+const PK=()=>{const c=L(D.config?.packages).filter(p=>p.amount>0&&p.coins>0).map(p=>({id:p.id,a:p.amount,c:p.coins}));return c.length?c:[10,25,50,100,200].map(a=>({id:"p"+a,a,c:a*100}))};
+P.buy=()=>{const k=PK(),sel=k.find(p=>p.id==S.pk),w=(D.config?.whatsapp||"").replace(/\D/g,""),r=S.rq;return`<h2>شراء عملات</h2>${r?`<div class="c"><h3 class="ok">تم إنشاء طلبك</h3><p>رقم الطلب: <b dir="ltr">${E(r.requestId)}</b></p><p>المبلغ المطلوب: <b class="p">${E(r.amount)}</b> جنيه — ${E(r.coins)} عملة</p><p>${E(D.config?.payment||"بيانات التحويل لم تُضبط بعد، تواصل مع الإدارة.")}</p>${w?`<a class="b" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent(`إثبات تحويل\nرقم الطلب: ${r.requestId}\nUID: ${U.uid}\nالمبلغ: ${r.amount} جنيه`)}">إرسال الإثبات عبر واتساب</a>`:`<p class="er">رقم واتساب الإدارة غير مُعد، احتفظ برقم الطلب وتواصل مع الإدارة.</p>`} <button class="b s" data-a="rqx">تم</button><p class="mu">طلبك قيد المراجعة، ولن تُضاف العملات إلا بعد تأكيد الإدارة وصول المبلغ فعليًا. إرسال رسالة واتساب لا يُعدّ تأكيدًا.</p></div>`:""}<div class="g">${k.map(p=>`<div class="c"><h3>${p.a} جنيه</h3><p class="p">${p.c} عملة</p><button class="b ${S.pk==p.id?"":"s"}" data-a="pk" data-v="${E(p.id)}">${S.pk==p.id?"✓ مختارة":"اختيار"}</button></div>`).join("")}</div>${sel?`<p><button class="b" data-a="wa">إنشاء طلب شراء (${sel.a} جنيه)</button></p><p class="mu">المبلغ وعدد العملات النهائيان يحددهما الخادم.</p>`:""}<h2>طلباتي</h2>${tb(D.tp,[["التاريخ",x=>fd(x.ts)],["المبلغ",x=>x.amount+" ج"],["العملات",x=>x.coins],["الحالة",x=>ST[x.status]||E(x.status)]])}`};
+A.pk=({v})=>{S.pk=v;S.rq=null;draw()};
+A.rqx=()=>{S.rq=null;draw()};
+A.wa=async(d,b)=>{if(!S.pk)return;const r=await api("createTopupRequest",{packageId:S.pk},b);if(!r)return;if(!r.requestId)return toast("لم يصلنا رقم الطلب من الخادم، راجع طلباتك قبل إعادة المحاولة");S.rq={requestId:r.requestId,amount:r.amount,coins:r.coins};S.pk=null;document.activeElement?.blur();draw()};
+P.redeem=()=>{const w=L(D.wd).some(x=>["pending","accepted"].includes(x.status)),b=D.bal||0,pb=D.pbal??b,hd=D.held||0,av=Math.max(0,pb-hd);return`<h2>استبدال العملات</h2><div class="c"><p>الرصيد الإجمالي: <b class="p">${D.bal===undefined?"…":b}</b> عملة — القابل للسحب (المدفوع المتاح): <b class="ok">${av}</b> عملة (${(av/100).toFixed(2)} جنيه)</p><p class="mu">للإظهار فقط، يتحقق الخادم من الرصيد عند الإرسال.</p>${w?`<p class="er">لديك طلب قيد المعالجة، انتظر اكتماله لتقديم طلب جديد.</p>`:`<input id="rc" type="number" min="500" step="100" placeholder="عدد العملات (حد أدنى 500)" data-i="rc"><input id="rw" inputmode="numeric" placeholder="رقم المحفظة الإلكترونية"><p id="rs" class="mu">الحد الأدنى 500 عملة</p><button class="b" data-a="rd">إرسال الطلب</button>`}<p class="mu">لا تُخصم العملات نهائيًا إلا بعد موافقة الإدارة وإتمام التحويل.</p></div><h2>طلباتي</h2>${tb(D.wd,[["التاريخ",x=>fd(x.ts)],["العملات",x=>x.coins],["الصافي",x=>x.net+" ج"],["الحالة",x=>ST[x.status]||E(x.status)]])}`};
+I.rc=e=>{const c=+e.value,g=c/100;$("#rs").textContent=c>=500?`تقديري — قبل الرسوم: ${g} ج — الرسوم: 1 ج — الصافي: ${g-1} ج`:"الحد الأدنى 500 عملة"};
+A.rd=async(d,b)=>{const c=+$("#rc").value,w=$("#rw").value.trim();if(!(Number.isInteger(c)&&c>=500&&c%100==0))return toast("أدخل 500 عملة أو أكثر من مضاعفات 100");if(!/^\d{10,15}$/.test(w))return toast("رقم المحفظة غير صحيح");const r=await api("requestWithdrawal",{coins:c,wallet:w},b);if(r){toast("تم إنشاء الطلب"+(r.requestId?" رقم "+r.requestId:"")+" — الحالة: معلّق");document.activeElement?.blur();draw()}};
+P.wallet=()=>{const t=L(D.tx),e=t.filter(x=>x.coins>0).reduce((a,x)=>a+x.coins,0),s=t.filter(x=>x.coins<0).reduce((a,x)=>a-x.coins,0),b=D.bal||0,pb=D.pbal??b,pr=D.prbal||0,hd=D.held||0;return`<h2>المحفظة</h2><div class="g"><div class="c"><p class="mu">الرصيد الإجمالي</p><h1 class="p">${D.bal===undefined?"…":b}</h1><p class="mu">= ${(b/100).toFixed(2)} جنيه</p></div><div class="c"><p class="mu">عملات مدفوعة / ترويجية</p><h2 class="ok">${pb} <span class="mu">مدفوعة</span></h2><p class="p">${pr} ترويجية ${hd?`— محجوز: ${hd}`:""}</p></div><div class="c"><p class="mu">إجمالي المكتسب / المستخدم</p><h2 class="ok">+${e}</h2><p class="er">-${s}</p></div></div><p><a class="b" href="#buy">شراء عملات</a> <a class="b s" href="#redeem">استبدال</a></p>`};
+P.tx=()=>`<h2>سجل المعاملات</h2>${tb(D.tx,[["التاريخ",x=>fd(x.ts)],["النوع",x=>E(x.type)],["العملات",x=>`<b class="${x.coins>0?"ok":"er"}">${x.coins>0?"+":""}${x.coins}</b>`],["قبل / بعد",x=>x.balanceBefore!==undefined?`${x.balanceBefore} ← ${x.balanceAfter}`:"—"],["البيان",x=>E(x.note)]])}`;
+P.notes=()=>`<h2>الإشعارات</h2>${D.config?.vapidPublicKey?`<p style="margin-bottom:10px"><button class="b s" data-a="ps">🔔 تفعيل إشعارات المتصفح (Push)</button></p>`:""}${tb(D.all===undefined||D.notes===undefined?undefined:{...D.all,...D.notes},[["التاريخ",x=>fd(x.ts)],["الإشعار",x=>`<b>${E(x.title)}</b><br>${E(x.body)}`]])}`;
+A.ps=async(d,b)=>{
+ if(!("serviceWorker"in navigator)||!("PushManager"in window))return toast("المتصفح لا يدعم إشعارات Push");
+ const pk=D.config?.vapidPublicKey;if(!pk)return toast("مفتاح VAPID غير مُعد بعد");
+ try{
+  const perm=await Notification.requestPermission();if(perm!=="granted")return toast("لم يتم السماح بالإشعارات");
+  const reg=await navigator.serviceWorker.register("/sw.js");
+  const pad="=".repeat((4-(pk.length%4))%4);const b64=(pk+pad).replace(/-/g,"+").replace(/_/g,"/");
+  const raw=atob(b64),arr=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:arr});
+  const r=await api("registerPushSubscription",{subscription:sub.toJSON()},b);
+  if(r)toast("تم تفعيل إشعارات Push بنجاح");
+ }catch(e){console.error(e);toast("تعذر تفعيل إشعارات Push")}
+};
+P.profile=()=>`<div class="c" style="text-align:center"><img class="av" style="width:80px;height:80px;margin:auto" src="${E(U.photoURL)}" alt=""><h2>${E(U.displayName)}</h2><p class="mu">${E(U.email)}</p><p class="chip" style="display:inline-block;direction:ltr">${U.uid}</p><p style="margin:8px 0"><button class="b s" data-a="cp" data-v="${U.uid}">نسخ UID</button></p><h1 class="p">${D.bal||0} عملة</h1><button class="b s" data-a="lo">تسجيل الخروج</button></div>`;
+P.refs=()=>{const l=location.origin+location.pathname+"?ref="+U.uid,rc=D.config?.referral||{};return`<h2>الإحالات</h2><div class="c"><p>رابط الإحالة الخاص بك:</p><p class="mu" style="direction:ltr;word-break:break-all">${l}</p><button class="b" data-a="cp" data-v="${l}">نسخ الرابط</button><p class="mu">${rc.enabled?`مكافأة الإحالة: ${rc.rewardCoins||0} عملة ترويجية عند استيفاء الشرط (${rc.conditionType||"first_topup"}).`:"نظام مكافآت الإحالة متوقف حاليًا أو يُراجع يدويًا من الإدارة."}</p></div><div class="g"><div class="c"><p class="mu">إحالات ناجحة</p><h1 class="ok">${D.rs?.count||0}</h1></div><div class="c"><p class="mu">مكافآت</p><h1 class="p">${D.rs?.rewards||0} عملة</h1></div></div>`};
+const T=(t,b)=>()=>`<div class="c"><h2>${t}</h2><p style="line-height:2">${b}</p></div>`;
+P.about=T("من نحن","«بجنيه» منصة عربية للمسابقات والسحوبات بالعملات. كل 100 عملة = 1 جنيه مصري، وكل العمليات المالية تُراجع وتُعتمد من الإدارة.");
+P.terms=T("الشروط والأحكام","• الحد الأدنى للاستبدال 500 عملة، ورسوم كل طلب جنيه واحد.<br>• لا تُضاف عملات الشراء قبل تأكيد الإدارة وصول المبلغ فعليًا.<br>• لا يُخصم رصيد الاستبدال نهائيًا قبل إتمام التحويل.<br>• اختيار الفائز عشوائي وموثّق من الخادم وقابل للتحقق.<br>• يحق للإدارة حظر أي حساب يخالف القواعد أو يتلاعب بالنظام.");
+P.privacy=T("سياسة الخصوصية","نستخدم اسمك وصورتك وبريدك من حساب جوجل وسجل معاملاتك لتشغيل حسابك والمراجعة المالية فقط. بيانات الدفع المرسلة عبر واتساب تُستخدم للتحقق من التحويل.");
+P.contact=()=>{const w=(D.config?.whatsapp||"").replace(/\D/g,"");return`<div class="c"><h2>تواصل معنا</h2>${w?`<a class="b" target="_blank" rel="noopener" href="https://wa.me/${w}">واتساب</a>`:`<p class="mu">بيانات التواصل لم تُضبط بعد.</p>`}</div>`};
+function draw(){
+ $("#lg").innerHTML=lg(34)+"بجنيه";
+ const b=$("#bal");b.hidden=!U;b.textContent=D.bal===undefined?"…":(D.bal||0).toLocaleString("ar-EG")+" عملة";
+ $("#au").innerHTML=U?`<a href="#profile"><img class="av" src="${E(U.photoURL)}" alt=""></a>`:`<button class="b" data-a="li">دخول بجوجل</button>`;
+ $("#nv").innerHTML=Object.entries(PG).map(([k,v])=>`<a href="#${k}" class="${k==cur?"on":""}">${v}</a>`).join("");
+ if(document.activeElement?.matches("#m input"))return;
+ let h;try{h=PRIV.includes(cur)&&!U?gate():P[cur]()}catch(e){console.error(e);h='<p class="c er">تعذّر عرض هذه الصفحة، حاول إعادة التحميل.</p>'}
+ $("#m").innerHTML=(["banned","suspended"].includes(D.st)?`<p class="c er">حسابك موقوف، تواصل مع الإدارة.</p>`:"")+(Object.keys(ER).length?`<p class="c er">تعذّر تحميل بعض البيانات، تحقق من اتصالك أو حاول لاحقًا.</p>`:"")+h}
+A.li=async(d,b)=>{if(b)b.disabled=true;try{await signInWithPopup(au,new GoogleAuthProvider())}catch(e){const c=e.code||"";if(!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(c))toast(c=="auth/popup-blocked"?"المتصفح منع نافذة الدخول، اسمح بالنوافذ المنبثقة":c=="auth/network-request-failed"?"تعذّر الاتصال، تحقق من الإنترنت":"تعذر تسجيل الدخول")}finally{if(b)b.disabled=false}};
+A.lo=()=>signOut(au).catch(()=>toast("تعذر تسجيل الخروج"));A.x=()=>$("#dl").close();
+A.cp=({v})=>navigator.clipboard.writeText(v).then(()=>toast("تم النسخ"));
+document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(a)A[a.dataset.a]?.(a.dataset,a)});
+document.addEventListener("input",e=>I[e.target.dataset.i]?.(e.target));
+addEventListener("hashchange",()=>{cur=location.hash.slice(1);if(!P[cur])cur="home";document.activeElement?.blur();draw()});
+if(!P[cur])cur="home";
+addEventListener("offline",()=>toast("انقطع الاتصال بالإنترنت"));addEventListener("online",()=>toast("عاد الاتصال بالإنترنت"));
+onAuthStateChanged(au,async u=>{
+ UN.forEach(f=>f());UN=[];RQ={};BUSY.clear();S.pk=S.rq=null;U=u;
+ if(u){const r=ref(db,"users/"+u.uid);
+  try{if(!(await get(r)).exists()){await set(r,{name:u.displayName||"",photo:u.photoURL||"",email:u.email||"",createdAt:serverTimestamp()});
+   const rc=localStorage.getItem("rf");if(rc&&rc!==u.uid){await set(ref(db,"refClaims/"+u.uid),{code:rc,ts:serverTimestamp()}).catch(()=>{});await httpsCallable(FX,"claimReferral")({code:rc}).catch(()=>{})}}
+   update(r,{lastSeen:serverTimestamp()}).catch(()=>{})}catch(e){console.warn("profile",e)}
+  if(au.currentUser?.uid!==u.uid)return;
+  const p="/"+u.uid;[["bal","wallets"+p+"/balance"],["pbal","wallets"+p+"/paidBalance"],["prbal","wallets"+p+"/promoBalance"],["held","wallets"+p+"/held"],["tx","tx"+p],["notes","notifications"+p],["all","notifications/all"],["my","myEntries"+p],["tp","topups"+p],["wd","withdrawals"+p],["rs","referralStats"+p],["st","users"+p+"/status"]].forEach(([k,x])=>sub(k,x))}
+ draw()});
+draw();
+</script></body></html>

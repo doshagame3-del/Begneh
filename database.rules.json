@@ -1,0 +1,106 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      ".read": "auth != null && (auth.token.role === 'moderator' || auth.token.role === 'admin' || auth.token.role === 'superadmin')",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".validate": "newData.hasChildren(['name','createdAt'])",
+        "name": { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "photo": { ".validate": "newData.isString() && newData.val().length <= 1000" },
+        "email": { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "createdAt": { ".validate": "newData.isNumber() && newData.val() <= now + 120000" },
+        "lastSeen": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().exists()",
+          ".validate": "newData.isNumber() && newData.val() <= now + 120000"
+        },
+        "status": { ".validate": "false" },
+        "$other": { ".validate": "false" }
+      }
+    },
+
+    "refClaims": {
+      ".read": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'superadmin')",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".validate": "newData.hasChildren(['code','ts']) && newData.child('code').val() != $uid",
+        "code": { ".validate": "newData.isString() && newData.val().length <= 128" },
+        "ts": { ".validate": "newData.isNumber() && newData.val() <= now + 120000" },
+        "$other": { ".validate": "false" }
+      }
+    },
+
+    "wallets": {
+      ".read": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'superadmin')",
+      "$uid": {
+        "balance": { ".read": "auth != null && auth.uid === $uid" },
+        "paidBalance": { ".read": "auth != null && auth.uid === $uid" },
+        "promoBalance": { ".read": "auth != null && auth.uid === $uid" },
+        "held": { ".read": "auth != null && auth.uid === $uid" }
+      }
+    },
+
+    "tx": {
+      ".read": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'superadmin')",
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+
+    "topups": {
+      ".read": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'superadmin')",
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+
+    "withdrawals": {
+      ".read": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'superadmin')",
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+
+    "myEntries": {
+      ".read": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'superadmin')",
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+
+    "referralStats": {
+      ".read": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'superadmin')",
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+
+    "offerClaims": {
+      ".read": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'superadmin')",
+      "$oid": {
+        "$uid": { ".read": "auth != null && auth.uid === $uid" }
+      }
+    },
+
+    "notifications": {
+      "all": { ".read": "auth != null" },
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+
+    "refs": { ".read": "auth != null && (auth.token.role === 'moderator' || auth.token.role === 'admin' || auth.token.role === 'superadmin')" },
+
+    "entries": { ".read": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'superadmin')" },
+    "tickets": { ".read": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'superadmin')" },
+    "attendees": {
+      ".read": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'superadmin')",
+      "$cid": {
+        "$uid": { ".read": "auth != null && auth.uid === $uid" }
+      }
+    },
+    "drawsAdmin": { ".read": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'superadmin')" },
+    "telegramAdmins": { ".read": "auth != null && auth.token.role === 'superadmin'" },
+
+    "adminLog": {
+      ".read": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'superadmin')",
+      ".indexOn": ["ts"]
+    },
+
+    "contests": { ".read": true },
+    "offers": { ".read": true },
+    "draws": { ".read": true },
+    "config": { ".read": true }
+  }
+}

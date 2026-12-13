@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>لوحة إدارة بجنيه</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d1a;--card:#161a30;--c2:#232850;--tx:#f1f2ff;--mu:#99a0c9;--ac:#ffb824;--ok:#2ecc8f;--er:#ff5d6c}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{font-family:Cairo,sans-serif;background:var(--bg);color:var(--tx)}
+.app{display:flex;min-height:100vh}
+aside{width:220px;background:var(--card);padding:14px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+aside h3{color:var(--ac);margin:4px 0 12px}aside a{display:block;padding:10px 12px;border-radius:10px;color:var(--mu);cursor:pointer;margin:2px 0;white-space:nowrap}
+aside a.on,aside a:hover{background:var(--c2);color:var(--tx)}
+main{flex:1;padding:18px;min-width:0}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:10px 0}
+.c{background:var(--card);border:1px solid #ffffff12;border-radius:14px;padding:14px;margin:10px 0}
+.b{background:linear-gradient(135deg,var(--ac),#ff8a3d);color:#1a1200;border:0;border-radius:10px;padding:8px 14px;font:700 14px Cairo;cursor:pointer;margin:2px}
+.b.s{background:var(--c2);color:var(--tx)}.b.d{background:var(--er);color:#fff}.b:disabled{opacity:.5}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #ffffff22;background:var(--c2);color:var(--tx);font:14px Cairo;margin:5px 0}
+.mu{color:var(--mu);font-size:13px}.p{color:var(--ac)}.ok{color:var(--ok)}.er{color:var(--er)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ffffff12;text-align:right;font-size:13px;vertical-align:top}
+.bar{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--ac),#ff8a3d);margin:4px 0 10px;transition:width .6s}
+#t{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--c2);padding:12px 20px;border-radius:12px;display:none;z-index:99}
+dialog{background:var(--card);color:var(--tx);border:1px solid #ffffff22;border-radius:16px;padding:18px;width:min(94vw,480px);max-height:90vh;overflow:auto;margin:auto}
+dialog::backdrop{background:#000b}pre{white-space:pre-wrap;word-break:break-all;font-size:12px;direction:ltr;text-align:left}
+#lo{min-height:100vh;display:grid;place-items:center;text-align:center}
+@media(max-width:760px){.app{flex-direction:column}aside{width:100%;height:auto;position:static;display:flex;gap:4px;overflow-x:auto}aside h3{display:none}}
+</style></head><body>
+<div id="lo"><div class="c"><h2>لوحة إدارة بجنيه</h2><p class="mu" id="lm">للإدارة المعتمدة فقط</p><button class="b" data-a="li">دخول الإدارة بجوجل</button></div></div>
+<div class="app" id="ap" hidden><aside id="sd"></aside><main id="mn"></main></div><div id="t"></div><dialog id="dl"></dialog>
+<script type="module">
+const V="https://www.gstatic.com/firebasejs/10.12.2/firebase-",F=n=>import(V+n+".js");
+const[{initializeApp},AU,RT,FN]=await Promise.all([F("app"),F("auth"),F("database"),F("functions")]);
+const{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,getIdTokenResult}=AU;
+const{getDatabase,ref,get,query,limitToLast}=RT;const{getFunctions,httpsCallable}=FN;
+const app=initializeApp({apiKey:"AIzaSyA8dQ-TjPAtyp1B7BXGSK2Fjy3jf47grYE",authDomain:"bagnaeh-47972.firebaseapp.com",databaseURL:"https://bagnaeh-47972-default-rtdb.firebaseio.com",projectId:"bagnaeh-47972",storageBucket:"bagnaeh-47972.firebasestorage.app",messagingSenderId:"862660596229",appId:"1:862660596229:web:63e40a76182467834e826c",measurementId:"G-FKFSX8F1HW"});
+if(window.BAGNAEH_APP_CHECK_KEY){F("app-check").then(({initializeAppCheck,ReCaptchaEnterpriseProvider})=>initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(window.BAGNAEH_APP_CHECK_KEY),isTokenAutoRefreshEnabled:true})).catch(()=>{})}
+const au=getAuth(app),db=getDatabase(app),fn=httpsCallable(getFunctions(app,"us-central1"),"adminAction"),$=s=>document.querySelector(s);
+const LV={moderator:1,admin:2,superadmin:3},RN={1:"مشرف",2:"مدير",3:"مدير عام"};
+let R=null,cur="dash",NM={},ROW={},to;const A={},I={};
+const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=m=>{const t=$("#t");t.textContent=m;t.style.display="block";clearTimeout(t.h);t.h=setTimeout(()=>t.style.display="none",4000)};
+const fd=t=>t?new Date(t).toLocaleString("ar-EG"):"—";
+const lt=ms=>ms?new Date(ms-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):"";
+const rd=async p=>(await get(ref(db,p))).val();
+const fl=o=>Object.entries(o||{}).flatMap(([u,m])=>Object.entries(m).map(([id,v])=>({id,u,...v})));
+const LL=o=>Object.entries(o||{}).map(([id,v])=>({id,u:"",...v}));
+const nm=async()=>{NM=Object.fromEntries(Object.entries(await rd("users")||{}).map(([i,x])=>[i,x.name]))};
+const ST={pending:"معلق",approved:"معتمد",accepted:"مقبول",paid:"تم التحويل",rejected:"مرفوض",success:"مكتمل",completed:"مكتمل",reward_reserved:"محجوز المكافأة",reward_applied:"تم صرف المكافأة",finalizing:"قيد التثبيت",failed_recoverable:"يتطلب استكمال"};
+const cst=c=>{const n=Date.now();if(c.status=="closed")return"مغلقة";if(c.status=="paused")return"متوقفة";if(c.status=="draft")return"مسودة";return c.start>n?"مجدولة":c.end<n?"منتهية":"جارية"};
+const tab=(rows,cols)=>rows.length?`<div style="overflow-x:auto"><table><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr>${rows.map(x=>`<tr>${cols.map(c=>`<td>${c[1](x)}</td>`).join("")}</tr>`).join("")}</table></div>`:`<p class="mu">لا توجد بيانات.</p>`;
+const B=(l,x,r,m,s="",k="s")=>`<button class="b ${k}" data-a="act" data-x="${x}" data-u="${r.u}" data-id="${r.id}" data-m="${m}" data-s="${s}">${l}</button>`;
+const dlg=h=>{$("#dl").innerHTML=h+'<p style="margin-top:10px"><button class="b s" data-a="x">إغلاق</button></p>';$("#dl").showModal()};
+const form=(Fs,r={})=>Fs.map(([n,l,t="text",opts])=>t=="area"?`<label class="mu">${l}</label><textarea name="${n}">${E(r[n])}</textarea>`:t=="checkbox"?`<label style="display:block;margin:6px 0"><input type="checkbox" name="${n}" style="width:auto" ${r[n]===true||r[n]!==false&&n=="active"?"checked":""}> ${l}</label>`:t=="select"?`<label class="mu">${l}</label><select name="${n}">${opts.map(([v,lbl])=>`<option value="${E(v)}" ${r[n]==v?"selected":""}>${E(lbl)}</option>`).join("")}</select>`:`<label class="mu">${l}</label><input name="${n}" type="${t}" value="${E(t=="datetime-local"?lt(r[n]):r[n])}">`).join("");
+const RS='<input name="reason" placeholder="ملاحظة / سبب">';
+const EX={approveTopup:'<label><input type="checkbox" name="ok" style="width:auto"> تأكدت من وصول المبلغ فعليًا</label>'+RS,wdPaid:'<input name="reason" placeholder="رقم عملية التحويل / ملاحظة">',drawContest:'<label style="display:block;margin:6px 0"><input type="checkbox" name="overrideAttendance" style="width:auto"> تجاوز شرط الحضور (إذا لم يؤكد أحد الحضور)</label>'+RS,extendContest:'<label class="mu">موعد النهاية الجديد</label><input name="end" type="datetime-local">'};
+const call=async(action,p)=>{try{const r=await fn({action,...p});toast("تم بنجاح ✓");return r.data}catch(e){toast("فشل: "+(e.details?.reason||e.message||e.code));throw e}};
+const cf=(msg,action,p,extra=RS)=>{const op=crypto.randomUUID();dlg(`<h3>تأكيد العملية</h3><p style="margin:8px 0">${msg}</p>${extra}<p><button class="b" id="go">تأكيد التنفيذ</button></p>`);
+ $("#go").onclick=async e=>{const f=Object.fromEntries([...$("#dl").querySelectorAll("[name]")].map(i=>[i.name,i.type=="datetime-local"?(i.value?new Date(i.value).getTime():null):i.type=="checkbox"?i.checked:i.type=="number"?(i.value===""?null:+i.value):i.value]));
+  if(f.ok===false)return toast("أكّد التحقق أولًا");e.target.disabled=true;
+  try{await call(action,{...p,...f,opId:op});$("#dl").close();show(cur)}catch{e.target.disabled=false}}};
+A.act=d=>cf(d.m,d.x,{uid:d.u,id:d.id,s:d.s},EX[d.x]??RS);
+A.dt=({id})=>dlg(`<pre>${E(JSON.stringify(ROW[id],null,1))}</pre>`);
+A.pf=({id})=>/^https:\/\//.test(ROW[id]?.proofUrl)?open(ROW[id].proofUrl,"_blank","noopener"):toast("لا يوجد رابط إثبات؛ الإثبات يصل عبر واتساب/تيليجرام برقم الطلب");
+A.x=()=>$("#dl").close();
+
+async function dash(){
+ const[u,w,tp,wd,c,dr,tx]=await Promise.all(["users","wallets","topups","withdrawals","contests","draws","tx"].map(p=>rd(p).catch(()=>null)));
+ const T=fl(tp),W=fl(wd),n=Date.now(),us=Object.values(u||{}),cs=Object.values(c||{}),pd=W.filter(x=>x.status=="paid");
+ const inT=T.filter(x=>x.status=="approved").reduce((a,x)=>a+(Number(x.amount)||0),0);
+ const out=pd.reduce((a,x)=>a+(Number(x.net)||0),0);
+ const fees=pd.reduce((a,x)=>a+(Number(x.fee)||0),0);
+ const k=[["المستخدمون",us.length],["نشطون (7 أيام)",us.filter(x=>n-x.lastSeen<6048e5).length],["عملات متداولة",Object.values(w||{}).reduce((a,x)=>a+(x.balance||0),0)],["شراء معلق",T.filter(x=>x.status=="pending").length],["سحب معلق",W.filter(x=>x.status=="pending").length],["مسابقات نشطة",cs.filter(x=>cst(x)=="جارية").length],["إجمالي المشاركات",cs.reduce((a,x)=>a+(x.entriesCount||0),0)],["الفائزون",Object.keys(dr||{}).length],["المعاملات",Object.values(tx||{}).reduce((a,m)=>a+Object.keys(m).length,0)]];
+ const mx=Math.max(1,inT,out,fees);
+ return`<div class="g">${k.map(([a,b])=>`<div class="c"><p class="mu">${a}</p><h1 class="p">${b.toLocaleString("ar-EG")}</h1></div>`).join("")}</div><div class="c"><h3>الإحصائيات المالية (جنيه)</h3>${[["شراء معتمد",inT],["سحب مُحوَّل (صافي)",out],["رسوم محصّلة",fees]].map(([a,b])=>`<p>${a}: <b>${b}</b></p><div class="bar" style="width:${b/mx*100}%"></div>`).join("")}</div>`}
+
+let UL={};
+const ut=q=>tab(Object.entries(UL).filter(([i,x])=>((x.name||"")+(x.email||"")+i).toLowerCase().includes(q.toLowerCase())).slice(0,100).map(([id,x])=>({id,...x})),[["الاسم",x=>E(x.name)],["UID",x=>`<span dir="ltr">${x.id}</span>`],["الحالة",x=>x.status||"نشط"],["",x=>`<button class="b s" data-a="ud" data-id="${x.id}">تفاصيل</button>`]]);
+async function users(){UL=await rd("users")||{};return`<input placeholder="بحث بالاسم أو البريد أو UID" data-i="q"><div id="ul">${ut("")}</div>`}
+I.q=e=>$("#ul").innerHTML=ut(e.value);
+A.ud=async({id})=>{const[wObj,t,m,w]=await Promise.all(["wallets/"+id,"tx/"+id,"myEntries/"+id,"withdrawals/"+id].map(p=>rd(p).catch(()=>null))),x=UL[id]||{},r={u:id,id},bal=wObj?.balance||0,pbal=wObj?.paidBalance??bal,prbal=wObj?.promoBalance||0,held=wObj?.held||0;
+ dlg(`<h3>${E(x.name)}</h3><p class="mu" dir="ltr">${id}<br>${E(x.email)}</p><p>الرصيد: <b class="p">${bal}</b> (مدفوع: ${pbal} | ترويجي: ${prbal} | محجوز: ${held}) — الحالة: ${x.status||"نشط"}</p><p class="mu">مشاركات: ${Object.entries(m||{}).map(([k,v])=>k+"×"+v).join("، ")||"—"}</p><p class="mu">طلبات السحب: ${Object.values(w||{}).map(v=>(v.net||"")+"ج/"+(ST[v.status]||v.status)).join("، ")||"—"}</p><p class="mu">آخر المعاملات:</p>${tab(Object.values(t||{}).slice(-10).reverse(),[["العملات",y=>y.coins],["البيان",y=>E(y.note)],["الوقت",y=>fd(y.ts)]])}<p>${B("حظر","setUserStatus",r,"حظر المستخدم","banned","d")}${B("تعليق","setUserStatus",r,"تعليق الحساب","suspended")}${B("رفع الحظر","setUserStatus",r,"إعادة تفعيل الحساب","active")}</p>`)};
+
+const coins=async()=>`<div class="c"><input name="u" id="cu" placeholder="UID المستخدم" data-i="cu"><p id="cb" class="mu"></p><select id="co"><option value="add">إضافة عملات</option><option value="deduct">خصم عملات</option></select><select id="cbk"><option value="paid">رصيد مدفوع (قابل للسحب)</option><option value="promo">رصيد ترويجي (للمسابقات فقط)</option></select><input id="cn" type="number" min="1" placeholder="عدد العملات"><input id="cr" placeholder="سبب العملية (إلزامي)"><button class="b" data-a="ca">متابعة</button></div>`;
+I.cu=async e=>{const v=e.value.trim();if(v.length>=6){const w=await rd("wallets/"+v);$("#cb").textContent=`الرصيد الحالي: ${w?.balance||0} (مدفوع: ${w?.paidBalance??w?.balance??0} | ترويجي: ${w?.promoBalance||0} | محجوز: ${w?.held||0}) — ${NM[v]||""}`}};
+A.ca=async()=>{const u=$("#cu").value.trim(),n=+$("#cn").value,t=$("#co").value,bk=$("#cbk").value,r=$("#cr").value.trim(),b=(await rd("wallets/"+u+"/balance"))||0;
+ if(!u||!(n>0)||!r)return toast("أكمل البيانات والسبب");const nb=t=="add"?b+n:b-n;if(nb<0)return toast("الخصم أكبر من الرصيد");
+ cf(`${t=="add"?"إضافة":"خصم"} ${n} عملة (${bk=="promo"?"ترويجي":"مدفوع"}) — الرصيد السابق ${b} ← الجديد ${nb}`,"adjustCoins",{uid:u,type:t,bucket:bk,amount:n,reason:r},"")};
+
+async function topups(){await nm();const T=fl(await rd("topups")).sort((a,b)=>b.ts-a.ts);T.forEach(x=>ROW[x.id]=x);
+ return tab(T,[["المستخدم",x=>E(NM[x.u])],["UID",x=>`<span dir="ltr">${x.u}</span>`],["المبلغ",x=>x.amount+" ج"],["العملات",x=>x.coins],["التاريخ",x=>fd(x.ts)],["الحالة",x=>ST[x.status]||x.status],["",x=>(x.status=="pending"?B("اعتماد","approveTopup",x,"اعتماد الطلب وإضافة العملات","","")+B("رفض","rejectTopup",x,"رفض الطلب","","d"):"")+`<button class="b s" data-a="pf" data-id="${x.id}">الإثبات</button><button class="b s" data-a="dt" data-id="${x.id}">تفاصيل</button>`]])}
+
+async function wd(){await nm();const W=fl(await rd("withdrawals")).sort((a,b)=>b.ts-a.ts);W.forEach(x=>ROW[x.id]=x);
+ return tab(W,[["المستخدم",x=>E(NM[x.u])],["UID",x=>`<span dir="ltr">${x.u}</span>`],["العملات",x=>x.coins],["بالجنيه",x=>x.gross],["الرسوم",x=>x.fee],["الصافي",x=>`<b>${x.net}</b>`],["المحفظة",x=>`<span dir="ltr">${E(x.wallet)}</span>`],["التاريخ",x=>fd(x.ts)],["الحالة",x=>ST[x.status]||x.status],["",x=>(x.status=="pending"?B("قبول","wdAccept",x,"قبول الطلب (لا يعني أن المبلغ حُوّل)")+B("رفض","wdReject",x,"رفض الطلب","","d"):"")+(x.status=="accepted"?B("تسجيل إتمام التحويل","wdPaid",x,"تأكيد أن التحويل تم فعليًا وخصم العملات نهائيًا","","")+B("رفض","wdReject",x,"رفض الطلب","","d"):"")+B("ملاحظة","wdNote",x,"إضافة ملاحظة")+`<button class="b s" data-a="dt" data-id="${x.id}">السجل</button>`]])}
+
+const CF=[["title","اسم المسابقة"],["desc","الوصف","area"],["cost","قيمة المشاركة (عملة)","number"],["prize","الجائزة"],["maxPerUser","الحد الأقصى للفرص لكل مستخدم (افتراضي 100)","number"],["maxTotalEntries","الحد الأقصى لإجمالي المشاركات (اختياري)","number"],["attendanceRequired","يتطلب تأكيد الحضور وقت السحب","checkbox"],["start","البداية (اتركها فارغة للبدء فورًا)","datetime-local"],["end","النهاية","datetime-local"]];
+async function contests(){const C=LL(await rd("contests")).sort((a,b)=>b.start-a.start);C.forEach(x=>ROW[x.id]=x);
+ return`<button class="b" data-a="cn">+ مسابقة جديدة</button>`+tab(C,[["المسابقة",x=>`<b>${E(x.title)}</b><br><span class="mu">${E(x.prize)}</span>`],["السعر",x=>x.cost],["المشاركات",x=>(x.entriesCount||0)+(x.maxTotalEntries?` / ${x.maxTotalEntries}`:"")],["الحالة",x=>cst(x)],["الفترة",x=>fd(x.start)+"<br>"+fd(x.end)],["",x=>`<button class="b s" data-a="ce" data-id="${x.id}">تعديل</button>`+B("بدء","contestStatus",x,"بدء/تفعيل المسابقة","active")+B("إيقاف","contestStatus",x,"إيقاف المسابقة مؤقتًا","paused")+B("تمديد","extendContest",x,"تمديد المسابقة")+B("إغلاق","contestStatus",x,"إغلاق المسابقة","closed","d")+`<button class="b s" data-a="pt" data-id="${x.id}">المشاركون</button>`+B("إجراء السحب","drawContest",x,"إجراء السحب على الخادم — لا يمكن التراجع عنه")+`<button class="b s" data-a="wn" data-id="${x.id}">النتيجة</button>`]])}
+A.cn=()=>cf("إنشاء مسابقة جديدة","saveContest",{},form(CF));
+A.ce=({id})=>cf("تعديل المسابقة","saveContest",{id},form(CF,ROW[id]));
+A.pt=async({id})=>{const e=await rd("entries/"+id)||{};dlg("<h3>المشاركون وعدد الفرص</h3>"+tab(Object.entries(e).map(([u,v])=>({u,...v})),[["الاسم",x=>E(x.name)],["UID",x=>`<span dir="ltr">${x.u}</span>`],["الفرص",x=>x.count]]))};
+A.wn=async({id})=>{const d=(await rd("drawsAdmin/"+id).catch(()=>null))||(await rd("draws/"+id));dlg(d?`<h3>الفائز: ${E(d.winnerName)}</h3><p class="mu" dir="ltr">${E(d.winner||d.winnerMask)}</p><p class="mu">دليل التحقق من السحب:</p><pre>${E(JSON.stringify(d.proof||d,null,1))}</pre>`:"<p>لم يتم السحب بعد.</p>")};
+
+const OF=[["title","عنوان العرض"],["desc","الوصف","area"],["bonusType","نوع البونص","select",[["fixed","عملات ثابتة"],["percent","نسبة مئوية %"]]],["bonus","قيمة البونص","number"],["triggerType","متى يُصرف؟","select",[["manual_claim","استلام يدوي من المستخدم"],["topup","تلقائي عند اعتماد الشحن"],["contest","تلقائي عند المشاركة في مسابقة"]]],["minAmount","الحد الأدنى (جنيه للشحن / عملة للمسابقة)","number"],["cond","وصف الشرط للمستخدم"],["start","البداية","datetime-local"],["end","النهاية","datetime-local"],["active","العرض مفعّل","checkbox"]];
+async function offers(){const O=LL(await rd("offers"));O.forEach(x=>ROW[x.id]=x);
+ return`<button class="b" data-a="on">+ عرض جديد</button>`+tab(O,[["العرض",x=>`<b>${E(x.title)}</b><br><span class="mu">${E(x.desc)}</span>`],["البونص",x=>(x.bonus||0)+(x.bonusType=="percent"?"%":" عملة")],["النوع",x=>E(x.triggerType||"manual_claim")],["الشرط",x=>E(x.cond)],["الفترة",x=>fd(x.start)+"<br>"+fd(x.end)],["مفعّل",x=>x.active!==false?"✓":"✗"],["",x=>`<button class="b s" data-a="oe" data-id="${x.id}">تعديل</button>`+B("حذف","deleteOffer",x,"حذف العرض نهائيًا","","d")]])}
+A.on=()=>cf("إنشاء عرض","saveOffer",{},form(OF));A.oe=({id})=>cf("تعديل العرض","saveOffer",{id},form(OF,ROW[id]));
+
+async function refs(){await nm();const r=LL(await rd("refs"));r.forEach(x=>{x.u=x.id;ROW[x.id]=x});
+ return`<div class="g"><div class="c"><p class="mu">إجمالي المحالين</p><h1 class="p">${r.length}</h1></div><div class="c"><p class="mu">ناجحة</p><h1 class="ok">${r.filter(x=>["success","completed"].includes(x.status)).length}</h1></div><div class="c"><p class="mu">مشبوهة</p><h1 class="er">${r.filter(x=>x.flagged).length}</h1></div></div>`+tab(r,[["المُحال",x=>E(NM[x.id]||x.id)],["صاحب الرابط",x=>E(NM[x.by]||x.by)],["الحالة",x=>ST[x.status]||E(x.status)],["المكافأة",x=>x.reward||0],["مشبوه",x=>x.flagged?`<span class="er">${E(x.flagged)}</span>`:"—"],["",x=>!["success","completed"].includes(x.status)?B("اعتماد المكافأة","approveReferral",x,"اعتماد وصرف مكافأة الإحالة")+B("رفض","rejectReferral",x,"رفض الإحالة","","d"):""]])}
+
+const notif=async()=>`<div class="c"><select id="nt"><option value="all">كل المستخدمين</option><option value="user">مستخدم محدد (UID)</option><option value="contest">المشاركون في مسابقة (ID)</option><option value="withdrawals">أصحاب طلبات السحب</option><option value="topups">أصحاب طلبات الشراء</option></select><input id="nv" placeholder="UID أو رقم المسابقة عند الحاجة"><input id="nh" placeholder="عنوان الإشعار"><textarea id="nb" placeholder="نص الإشعار"></textarea><button class="b" data-a="sn">إرسال</button></div>`;
+A.sn=()=>{const p={target:$("#nt").value,value:$("#nv").value.trim(),title:$("#nh").value.trim(),body:$("#nb").value.trim()};if(!p.title||!p.body)return toast("اكتب العنوان والنص");if(["user","contest"].includes(p.target)&&!p.value)return toast("أدخل المعرّف");cf(`إرسال الإشعار «${E(p.title)}»؟`,"sendNotification",p,"")};
+
+async function logs(){const l=Object.values(await(async()=>(await get(query(ref(db,"adminLog"),limitToLast(200)))).val())()||{}).reverse();
+ return tab(l,[["الوقت",x=>fd(x.ts)],["المسؤول",x=>E(x.adminName)],["UID",x=>`<span dir="ltr">${E(x.adminUid)}</span>`],["العملية",x=>E(x.action)],["المتأثر",x=>`<span dir="ltr">${E(x.target)}</span>`],["قبل",x=>`<pre>${E(JSON.stringify(x.before))}</pre>`],["بعد",x=>`<pre>${E(JSON.stringify(x.after))}</pre>`],["النتيجة",x=>E(x.result)]])+`<p class="mu">السجل للقراءة فقط ولا توجد أي واجهة لتعديله أو حذفه.</p>`}
+
+async function cfg(){
+ const c=await rd("config")||{};
+ const tg=await rd("telegramAdmins").catch(()=>null)||{};
+ const refCfg=c.referral||{};
+ const pkJson=JSON.stringify(c.packages||{p10:{amount:10,coins:1000},p25:{amount:25,coins:2500},p50:{amount:50,coins:5000},p100:{amount:100,coins:10000},p200:{amount:200,coins:20000}},null,2);
+ return`<div class="c"><h3>الإعدادات العامة</h3><button class="b" data-a="sc">تعديل الدفع والواتساب وVAPID</button><p>بيانات التحويل: ${E(c.payment)||"—"}</p><p>واتساب: <span dir="ltr">${E(c.whatsapp)||"—"}</span></p><p>VAPID Public Key: <span dir="ltr">${E(c.vapidPublicKey||"—")}</span></p></div>
+ <div class="c"><h3>إدارة الباقات (JSON)</h3><textarea id="pkg_json" rows="7" dir="ltr">${E(pkJson)}</textarea><button class="b" data-a="spk">حفظ الباقات</button></div>
+ <div class="c"><h3>إعدادات الإحالات</h3>
+ <label><input type="checkbox" id="rf_en" style="width:auto" ${refCfg.enabled?"checked":""}> تفعيل مكافآت الإحالة التلقائية</label>
+ <label class="mu">شرط الاستحقاق</label><select id="rf_cond"><option value="first_topup" ${refCfg.conditionType=="first_topup"?"selected":""}>أول شحن معتمد</option><option value="first_contest" ${refCfg.conditionType=="first_contest"?"selected":""}>أول مشاركة في مسابقة</option><option value="manual" ${refCfg.conditionType=="manual"?"selected":""}>اعتماد يدوي من الإدارة فقط</option></select>
+ <label class="mu">الحد الأدنى للشحن (جنيه)</label><input id="rf_min" type="number" value="${E(refCfg.minTopupAmount||0)}">
+ <label class="mu">مكافأة صاحب الإحالة (عملة)</label><input id="rf_rew" type="number" value="${E(refCfg.rewardCoins||0)}">
+ <label class="mu">مكافأة الترحيب للمُحال (عملة)</label><input id="rf_bon" type="number" value="${E(refCfg.referredBonusCoins||0)}">
+ <label class="mu">الحد الأقصى للإحالات لكل مستخدم</label><input id="rf_max" type="number" value="${E(refCfg.maxRewardsPerUser||100)}">
+ <button class="b" data-a="srf">حفظ إعدادات الإحالات</button></div>
+ <div class="c"><h3>حسابات Telegram المرتبطة بالإدارة</h3>${tab(Object.entries(tg).map(([id,v])=>({id,...v})),[["Telegram ID",x=>x.id],["Admin UID",x=>`<span dir="ltr">${E(x.uid)}</span>`],["الدور",x=>E(x.role)],["",x=>`<button class="b d" data-a="tgd" data-id="${E(x.id)}">فصل</button>`]])}<input id="tg_id" placeholder="Telegram User ID (أرقام فقط)"><input id="tg_uid" placeholder="Admin UID"><button class="b" data-a="tga">ربط حساب Telegram</button></div>
+ <p class="mu">منح الأدوار (Custom Claims) يتم من الخادم فقط عبر سكربت Admin SDK.</p>`}
+
+A.sc=async()=>cf("حفظ الإعدادات","setConfig",{},form([["payment","بيانات التحويل المالي","area"],["whatsapp","رقم واتساب بصيغة دولية (2010…)"],["vapidPublicKey","VAPID Public Key للإشعارات (اختياري)"]],await rd("config")||{}));
+A.spk=async()=>{try{const packages=JSON.parse($("#pkg_json").value);const curCfg=await rd("config")||{};cf("حفظ باقات الشحن؟","setConfig",{payment:curCfg.payment||"",whatsapp:curCfg.whatsapp||"",packages},"")}catch{toast("صيغة JSON غير صحيحة")}};
+A.srf=async()=>{const curCfg=await rd("config")||{};const referral={enabled:$("#rf_en").checked,conditionType:$("#rf_cond").value,minTopupAmount:+$("#rf_min").value||0,rewardCoins:+$("#rf_rew").value||0,referredBonusCoins:+$("#rf_bon").value||0,maxRewardsPerUser:+$("#rf_max").value||100};cf("حفظ إعدادات الإحالات؟","setConfig",{payment:curCfg.payment||"",whatsapp:curCfg.whatsapp||"",referral},"")};
+A.tga=()=>{const telegramId=$("#tg_id").value.trim(),uid=$("#tg_uid").value.trim();if(!telegramId||!uid)return toast("أدخل معرف تيليجرام وUID المسؤول");cf(`ربط Telegram ${telegramId} بالمسؤول ${uid}؟`,"setTelegramAdmin",{telegramId,uid},"")};
+A.tgd=({id})=>cf(`فصل Telegram ${id}؟`,"setTelegramAdmin",{telegramId:id,remove:true},"");
+
+const SEC={dash:["لوحة التحكم",1,dash],users:["المستخدمون",1,users],coins:["إدارة العملات",2,coins],topups:["شراء العملات",2,topups],wd:["السحوبات",2,wd],contests:["المسابقات",2,contests],offers:["العروض والبونص",2,offers],refs:["الإحالات",1,refs],notif:["الإشعارات",1,notif],log:["سجل الإدارة",2,logs],cfg:["الإعدادات",3,cfg]};
+async function show(k){cur=k;if(LV[R]<SEC[k][1])return;$("#mn").innerHTML="<p class='mu'>جارٍ التحميل…</p>";
+ try{$("#mn").innerHTML=`<h2>${SEC[k][0]}</h2>`+await SEC[k][2]()}catch(e){$("#mn").innerHTML=`<p class="er">تعذّر التحميل: ${E(e.code||e.message)} — تحقق من قواعد قاعدة البيانات وصلاحياتك.</p>`}
+ $("#sd").querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.dataset.k==k))}
+A.go=({k})=>show(k);
+A.li=()=>signInWithPopup(au,new GoogleAuthProvider()).catch(()=>toast("تعذر تسجيل الدخول"));
+document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(a)A[a.dataset.a]?.(a.dataset,a)});
+document.addEventListener("input",e=>I[e.target.dataset.i]?.(e.target));
+const idle=()=>{clearTimeout(to);if(R)to=setTimeout(()=>{signOut(au);toast("انتهت الجلسة")},30*6e4)};["click","keydown"].forEach(e=>addEventListener(e,idle));
+onAuthStateChanged(au,async u=>{
+ R=null;$("#ap").hidden=true;$("#lo").hidden=false;if(!u)return;
+ const t=await getIdTokenResult(u,true);
+ if(!LV[t.claims.role]){await fn({action:"logDenied"}).catch(()=>{});await signOut(au);$("#lm").textContent="هذا الحساب غير مصرح له بدخول لوحة الإدارة.";return}
+ R=t.claims.role;$("#lo").hidden=true;$("#ap").hidden=false;idle();
+ $("#sd").innerHTML=`<h3>بجنيه — ${RN[LV[R]]}</h3>`+Object.entries(SEC).filter(([k,v])=>LV[R]>=v[1]).map(([k,v])=>`<a data-a="go" data-k="${k}">${v[0]}</a>`).join("")+`<a onclick="document.dispatchEvent(new Event('lo'))">تسجيل الخروج</a>`;
+ show("dash")});
+document.addEventListener("lo",()=>signOut(au));
+</script></body></html>
